@@ -127,6 +127,20 @@
     "sections": []
   },
 
+  "uciekali": {
+    "title": "Kolędy: Uciekali",
+    "folder": utwory/kolędy/uciekali/",
+    "tracks": [
+      ["Podkład", "Uciekali Podkad.mp3"],
+      ["Sopran", "Uciekali SOP.mp3"],
+      ["Alt", "Uciekali ALT.mp3"],
+      ["Tenor", "Uciekali TEN.mp3"],
+      ["Pilot", "Uciekali pilot.mp3"]
+    ],
+    "lyrics": "tekst.txt",
+    "sections": []
+  },
+
   "ohLord": {
     "title": "Oh Lord, How Excellent",
     "folder": "utwory/oh lord/",
