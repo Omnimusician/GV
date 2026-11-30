@@ -129,7 +129,7 @@
 
   "uciekali": {
     "title": "Kolędy: Uciekali",
-    "folder": utwory/kolędy/uciekali/",
+    "folder": "utwory/kolędy/uciekali/",
     "tracks": [
       ["Podkład", "Uciekali Podkad.mp3"],
       ["Sopran", "Uciekali SOP.mp3"],
@@ -137,8 +137,18 @@
       ["Tenor", "Uciekali TEN.mp3"],
       ["Pilot", "Uciekali pilot.mp3"]
     ],
-    "lyrics": "tekst.txt",
-    "sections": []
+    "lyrics": "teskt.txt",
+    "sections": [
+      ["ZWR 1a", "0:05"],
+      ["ZWR 1b", "0:25"],
+      ["REF 1", "0:54"],
+      ["ZWR 2a", "1:34"],
+      ["ZWR 2b", "1:53"],
+      ["REF 2", "2:14"],
+      ["ZWR 3a", "3:01"],
+      ["ZWR 3b", "3:20"],
+      ["REF 3", "4:02"]
+    ]
   },
 
   "ohLord": {
