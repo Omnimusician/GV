@@ -630,8 +630,10 @@ let resumeAfterInterruption = false;
 let liveSources = [];
 let liveGains = [];
 let mixDirty = false;
+let liveGeneration = 0;
 
 function stopLiveSources() {
+    liveGeneration++;
     liveSources.forEach(source => { try { source.stop(); } catch (_) {} });
     liveSources = [];
     liveGains = [];
@@ -647,11 +649,24 @@ function applyLiveLevels() {
     });
 }
 
-function startLiveSources(offset) {
+async function startLiveSources() {
     stopLiveSources();
-    if (document.hidden || offset >= duration) return;
+    const generation = liveGeneration;
+    if (document.hidden || player.paused || player.ended) return;
     const context = getAudioContext();
-    if (context.state !== "running") context.resume().catch(console.error);
+    try {
+        if (context.state !== "running") await context.resume();
+    } catch (error) {
+        console.warn("Nie udało się wznowić miksera:", error);
+    }
+    if (generation !== liveGeneration || document.hidden || player.paused || player.ended) return;
+    // Keep the native player audible if iOS has not resumed Web Audio yet.
+    if (context.state !== "running") {
+        player.muted = false;
+        return;
+    }
+    const offset = Math.min(player.currentTime, duration);
+    if (offset >= duration) return;
     buffers.forEach(buffer => {
         const source = context.createBufferSource();
         const gain = context.createGain();
@@ -662,8 +677,20 @@ function startLiveSources(offset) {
         liveGains.push(gain);
     });
     applyLiveLevels();
-    const start = context.currentTime + 0.02;
-    liveSources.forEach(source => source.start(start, offset));
+    liveSources.forEach(source => source.start(0, offset));
+    player.muted = true;
+}
+
+function recoverPlayback() {
+    if (document.hidden) return;
+    configurePlaybackSession();
+    if (resumeAfterInterruption && player.paused && !player.ended && mixURL) {
+        player.muted = false;
+        player.play().catch(handlePlaybackError);
+    } else if (!player.paused && !player.ended) {
+        player.muted = false;
+        startLiveSources();
+    }
 }
 
 function scheduleMix() {
@@ -737,8 +764,7 @@ async function prepareMix(songVersion = loadingVersion) {
 
 player.addEventListener("play", () => {
     if (!document.hidden && !liveSources.length) {
-        player.muted = true;
-        startLiveSources(player.currentTime);
+        startLiveSources();
     }
     isPlaying = true;
     resumeAfterInterruption = false;
@@ -748,6 +774,7 @@ player.addEventListener("play", () => {
 player.addEventListener("pause", () => {
     if (!player.paused || !isPlaying || player.ended) return;
     stopLiveSources();
+    resumeAfterInterruption = true;
     position = player.currentTime;
     isPlaying = false;
     updatePlayPauseButton();
@@ -791,30 +818,16 @@ if ("mediaSession" in navigator) {
 }
 
 document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) configurePlaybackSession();
     if (document.hidden) {
+        resumeAfterInterruption = resumeAfterInterruption || isPlaying;
         stopLiveSources();
         player.muted = false;
         scheduleMix();
-        resumeAfterInterruption = isPlaying;
     } else {
-        if (isPlaying && !player.paused) {
-            player.muted = true;
-            startLiveSources(player.currentTime);
-        }
-        if (resumeAfterInterruption && player.paused && !player.ended && mixURL) {
-        resumeAfterInterruption = false;
-        player.play().catch(handlePlaybackError);
-        }
+        recoverPlayback();
     }
 });
-window.addEventListener("pageshow", () => {
-    configurePlaybackSession();
-    if (resumeAfterInterruption && player.paused && !player.ended && mixURL) {
-        resumeAfterInterruption = false;
-        player.play().catch(handlePlaybackError);
-    }
-});
+window.addEventListener("pageshow", recoverPlayback);
 
 
 
@@ -847,6 +860,15 @@ function getAudioContext() {
                 window.AudioContext ||
                 window.webkitAudioContext
             )();
+        audioContext.addEventListener("statechange", () => {
+            if (document.hidden || player.paused || player.ended) return;
+            if (audioContext.state === "running") {
+                if (!liveSources.length) startLiveSources();
+            } else {
+                stopLiveSources();
+                player.muted = false;
+            }
+        });
 
     }
 
@@ -1684,8 +1706,11 @@ function parseTimestamp(value) {
 
 function createSources(offset) {
     configurePlaybackSession();
-    player.muted = !document.hidden;
-    if (!document.hidden) startLiveSources(offset);
+    player.muted = false;
+    // Resume inside the Play gesture when Safari requires user activation.
+    const context = getAudioContext();
+    if (context.state !== "running") context.resume().catch(console.error);
+    isPlaying = true;
     player.currentTime = Math.max(0, Math.min(offset, duration));
     player.play().catch(handlePlaybackError);
 }
@@ -1802,6 +1827,8 @@ function updatePlayPauseButton() {
 ========================================= */
 
 function stopSources() {
+    resumeAfterInterruption = false;
+    isPlaying = false;
     stopLiveSources();
     player.pause();
 }
