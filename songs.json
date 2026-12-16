@@ -8,7 +8,16 @@
       ["Tenor", "All Because of Jesus - tenor.mp3"]
     ],
     "lyrics": "tekst.txt",
-    "sections": []
+    "sections": [
+      ["All Because", "0:11"],
+      ["Since I am here", "0:59"],
+      ["All because", "1:50"],
+      ["Since I am here", "2:38"],
+      ["Bridge (solo)", "3:04"],
+      ["Bridge (chór)", "3:28"],
+      ["Vamp (Oh Hallelujah)", "4:03"],
+      ["Outro", "4:52"]
+    ]
   },
 
   "gdySieChrystusRodzi": {
