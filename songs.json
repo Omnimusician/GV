@@ -1,4 +1,16 @@
 {
+  "allBecauseOfJesus": {
+    "title": "All Because of Jesus",
+    "folder": "utwory/all because of jesus/",
+    "tracks": [
+      ["Sopran", "All Because of Jesus - sopran.mp3"],
+      ["Alt", "All Because of Jesus - alt.mp3"],
+      ["Tenor", "All Because of Jesus - tenor.mp3"]
+    ],
+    "lyrics": "tekst.txt",
+    "sections": []
+  },
+
   "gdySieChrystusRodzi": {
     "title": "Kolędy: Gdy się Chrystus rodzi",
     "folder": "utwory/kolędy/gdy się chrystus rodzi/",
